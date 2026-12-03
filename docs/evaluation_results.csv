@@ -1,0 +1,31 @@
+case_id,expected_fault,detected_findings,checker_status,result
+NET-001,VLAN 30 router sub-interface is administratively down,Interface is administratively down or disabled. | Layer 2/link protocol problem on the connected segment.,ERRORS_DETECTED,CORRECT
+NET-002,VLAN 20 is missing from the trunk allowed list,Required VLAN is missing from the trunk allowed list.,ERRORS_DETECTED,CORRECT
+NET-003,Default gateway is in the wrong subnet,Default gateway does not match the host subnet.,ERRORS_DETECTED,CORRECT
+NET-004,DHCP pool has no available addresses because the entire subnet is excluded,DHCP pool has no available addresses because the entire subnet is excluded.,ERRORS_DETECTED,CORRECT
+NET-005,DNS service/configuration is unavailable or incorrect,DNS configuration or DNS record may be incorrect.,ERRORS_DETECTED,CORRECT
+NET-006,Missing route to the remote network,Required route is missing or incorrectly configured.,ERRORS_DETECTED,CORRECT
+NET-007,Static route points to an incorrect remote prefix,Static route points to an incorrect remote prefix.,ERRORS_DETECTED,CORRECT
+NET-008,OSPF network statements do not match the connected interface,OSPF network statements do not match the connected interface.,ERRORS_DETECTED,CORRECT
+NET-009,ACL explicitly denies HTTP traffic,ACL configuration may be blocking or missing required traffic.,ERRORS_DETECTED,CORRECT
+NET-010,Guest isolation ACL rule is missing,Guest wireless isolation policy should be checked. | Guest isolation ACL rule is missing.,ERRORS_DETECTED,CORRECT
+NET-011,NAT ACL is not matching the inside subnet,NAT ACL is not matching the inside subnet.,ERRORS_DETECTED,CORRECT
+NET-012,PAT overload is missing from NAT configuration,PAT overload is missing from NAT configuration.,ERRORS_DETECTED,CORRECT
+NET-013,Access interface is administratively shut down,Interface is administratively down or disabled.,ERRORS_DETECTED,CORRECT
+NET-014,Access port is assigned to the wrong VLAN,Access interface appears to be assigned to the wrong VLAN.,ERRORS_DETECTED,CORRECT
+NET-015,VLAN 30 is not allowed on the trunk,Required VLAN is missing from the trunk allowed list.,ERRORS_DETECTED,CORRECT
+NET-016,Sub-interface has the wrong VLAN ID,Sub-interface has the wrong VLAN ID.,ERRORS_DETECTED,CORRECT
+NET-017,DHCP pool/network configuration does not match the client VLAN,DHCP pool/network configuration does not match the client VLAN.,ERRORS_DETECTED,CORRECT
+NET-018,DHCP relay address is missing,DHCP relay address is missing.,ERRORS_DETECTED,CORRECT
+NET-019,ACL blocks client subnet from reaching the server subnet,ACL blocks client subnet from reaching the server subnet.,ERRORS_DETECTED,CORRECT
+NET-020,ACL blocks HTTPS traffic to the specific destination,ACL configuration may be blocking or missing required traffic. | ACL blocks HTTPS traffic to the specific destination.,ERRORS_DETECTED,CORRECT
+NET-021,Layer 2/link protocol problem on the connected segment,Layer 2/link protocol problem on the connected segment.,ERRORS_DETECTED,CORRECT
+NET-022,PC access port is assigned to the wrong VLAN,PC access port is assigned to the wrong VLAN.,ERRORS_DETECTED,CORRECT
+NET-023,Native VLANs are mismatched,Native VLAN configuration is inconsistent between trunk ends.,ERRORS_DETECTED,CORRECT
+NET-024,Duplicate IP address exists,Possible duplicate IP address detected.,ERRORS_DETECTED,CORRECT
+NET-025,Connected interface is administratively down,Interface is administratively down or disabled.,ERRORS_DETECTED,CORRECT
+NET-026,Guest isolation policy is intentionally blocking internal access,Guest isolation policy is intentionally blocking internal access.,ERRORS_DETECTED,CORRECT
+NET-027,Required DNS record is missing,DNS configuration or DNS record may be incorrect.,ERRORS_DETECTED,CORRECT
+NET-028,Expected network is not being advertised into OSPF,Expected network is not being advertised into OSPF.,ERRORS_DETECTED,CORRECT
+NET-029,Broad deny rule appears before the intended permit rule,Broad deny rule appears before the intended permit rule.,ERRORS_DETECTED,CORRECT
+NET-030,Network congestion/high utilization is causing packet loss and latency,High network utilization or congestion may be causing packet loss.,ERRORS_DETECTED,CORRECT

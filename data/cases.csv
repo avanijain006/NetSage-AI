@@ -1,0 +1,76 @@
+case_id,symptom,topology_note,show_outputs,expected_fault,osi_layer,concept_tag,severity,expected_next_command,expected_fix_steps
+NET-001,PC1 cannot reach Server1 in VLAN 30; gateway ping works,Router-on-a-stick with VLAN 10 and VLAN 30; Server1 is in VLAN 30.,"Gi0/0.10 is up, line protocol is up
+Gi0/0.30 is administratively down, line protocol is down
+PC1 default gateway ping: successful",VLAN 30 router sub-interface is administratively down,Layer 3,Inter-VLAN Routing,High,show interfaces GigabitEthernet0/0.30,interface GigabitEthernet0/0.30; no shutdown
+NET-002,PCs in VLAN 20 cannot communicate with their gateway,Switch connects VLAN 20 hosts to a router; trunk link is configured.,"show vlan brief: VLAN 20 active
+show interfaces trunk: VLANs allowed: 10,30
+VLAN 20 not listed",VLAN 20 is missing from the trunk allowed list,Layer 2,VLAN / Trunk,High,show interfaces trunk,interface <trunk-interface>; switchport trunk allowed vlan add 20
+NET-003,PC receives an IP address but cannot reach devices outside its subnet,DHCP server provides addresses to client PCs.,"ipconfig: IP 192.168.20.25, Mask 255.255.255.0, Gateway 192.168.10.1
+DHCP pool: network 192.168.20.0/24",Default gateway is in the wrong subnet,Layer 3,Default Gateway,High,show ip dhcp binding,Correct the DHCP default-router value to 192.168.20.1
+NET-004,Clients in VLAN 10 receive APIPA addresses,Router provides DHCP service for VLAN 10.,"show ip dhcp pool: VLAN10 pool exists
+show running-config | section dhcp: excluded-address 192.168.10.1 192.168.10.254",DHCP pool has no available addresses because the entire subnet is excluded,Layer 3,DHCP,High,show ip dhcp pool,Correct the excluded-address range so usable addresses remain
+NET-005,PC can ping DNS server but domain names do not resolve,PC receives network settings through DHCP.,"ipconfig /all: DNS Server 192.168.50.10
+ping 192.168.50.10: successful
+nslookup example.local: DNS request timed out",DNS service/configuration is unavailable or incorrect,Layer 7,DNS,Medium,show running-config | section dhcp,Verify DNS server address and DNS service configuration
+NET-006,PC can reach local VLAN but not remote network,Two routers are connected through a routed link.,"show ip route: no route to 10.20.0.0/16
+show ip interface brief: interfaces up",Missing route to the remote network,Layer 3,Static Routing,High,show ip route,Add the appropriate static route to 10.20.0.0/16
+NET-007,Remote LAN is unreachable after adding a static route,Two routers use a point-to-point connection.,"show ip route 10.20.0.0: via 172.16.1.2
+show interfaces: next-hop interface up
+ping 172.16.1.2: successful",Static route points to an incorrect remote prefix,Layer 3,Routing,High,show ip route,Correct the destination network/prefix in the static route
+NET-008,OSPF neighbors are not forming,Two routers are configured for OSPF over the same link.,"show ip ospf neighbor: no neighbors
+R1 network 10.0.0.0 0.0.0.255 area 0
+R2 network 10.0.1.0 0.0.0.255 area 0",OSPF network statements do not match the connected interface,Layer 3,OSPF,High,show ip ospf interface brief,Correct the OSPF network statement so the interface participates in area 0
+NET-009,"Users can access the server, but HTTP traffic is blocked",ACL is applied inbound on the server-facing router interface.,"show access-lists: deny tcp 192.168.10.0 0.0.0.255 host 192.168.30.10 eq 80
+interface Gi0/1: ip access-group 101 in",ACL explicitly denies HTTP traffic,Layer 4,ACL,High,show access-lists,Remove or modify the incorrect HTTP deny rule
+NET-010,Guest Wi-Fi can reach the internal server,Guest wireless clients should be isolated from internal VLANs.,"show access-lists: no deny from guest subnet to internal subnet
+show vlan brief: Guest VLAN 50 active",Guest isolation ACL rule is missing,Layer 3/4,Wireless / ACL,High,show access-lists,Add an ACL rule denying Guest VLAN access to the internal server subnet
+NET-011,NAT clients cannot access the Internet,Inside LAN connects to an ISP router through the edge router.,"show ip nat translations: empty
+show access-lists 1: no matching entries
+show ip interface brief: inside/outside interfaces up",NAT ACL is not matching the inside subnet,Layer 3,NAT,High,show access-lists 1,Correct the NAT ACL to permit the inside LAN subnet
+NET-012,Internet access works but translated addresses are not as expected,PAT is intended for all inside users.,"show ip nat translations: one-to-one entries only
+show running-config | include ip nat",PAT overload is missing from NAT configuration,Layer 3,PAT / NAT,Medium,show running-config | include ip nat,Configure NAT overload on the outside interface
+NET-013,Switch port connected to PC is down,Access switch connects directly to an end-user PC.,"show interfaces status: Fa0/5 disabled
+show interfaces Fa0/5: administratively down",Access interface is administratively shut down,Layer 2,Interface Status,High,show interfaces Fa0/5 status,interface Fa0/5; no shutdown
+NET-014,PC in VLAN 30 is placed in the wrong broadcast domain,"Access switch has VLANs 10, 20, and 30.","show vlan brief: Fa0/8 assigned to VLAN 10
+PC8 should belong to VLAN 30",Access port is assigned to the wrong VLAN,Layer 2,VLAN Assignment,Medium,show vlan brief,interface Fa0/8; switchport mode access; switchport access vlan 30
+NET-015,Trunk link is up but VLAN 30 traffic does not pass,Switch-to-switch trunk carries multiple VLANs.,"show interfaces trunk: trunking; allowed VLANs 10,20
+VLAN 30 exists and is active",VLAN 30 is not allowed on the trunk,Layer 2,Trunk Configuration,High,show interfaces trunk,Add VLAN 30 to the trunk allowed list
+NET-016,Inter-VLAN routing fails even though sub-interfaces are configured,Router uses 802.1Q encapsulation for VLAN 10 and 20.,"show running-config interface Gi0/0.20: encapsulation dot1Q 30
+IP address: 192.168.20.1/24",Sub-interface has the wrong VLAN ID,Layer 2/3,Router-on-a-Stick,High,show running-config interface Gi0/0.20,Change encapsulation dot1Q to VLAN 20
+NET-017,DHCP clients receive addresses from the wrong network,Two DHCP pools exist on the router.,"show ip dhcp binding: client 192.168.40.15
+Client VLAN: 30
+Expected subnet: 192.168.30.0/24",DHCP pool/network configuration does not match the client VLAN,Layer 3,DHCP Scope,High,show ip dhcp pool,Correct the DHCP pool network for VLAN 30
+NET-018,DHCP server is on another subnet and clients cannot obtain an address,Router separates DHCP server from client VLAN.,"show running-config interface Gi0/0.40: no ip helper-address
+DHCP server: 192.168.100.10",DHCP relay address is missing,Layer 3,DHCP Relay,High,show running-config interface Gi0/0.40,Add ip helper-address 192.168.100.10
+NET-019,Server can ping gateway but clients cannot access it,Server subnet is routed correctly.,"show ip route: connected 192.168.60.0/24
+show access-lists 110: deny ip 192.168.20.0 0.0.0.255 192.168.60.0 0.0.0.255",ACL blocks client subnet from reaching the server subnet,Layer 3,ACL,High,show access-lists 110,Modify the ACL to permit required client-to-server traffic
+NET-020,Only one website is unreachable while other Internet sites work,Edge router uses an outbound ACL.,"show access-lists: deny tcp any host 203.0.113.20 eq 443
+ping 203.0.113.20: successful",ACL blocks HTTPS traffic to the specific destination,Layer 4,ACL / HTTPS,Medium,show access-lists,Remove or correct the destination-specific HTTPS deny rule
+NET-021,Router interface shows up/down,Router interface connects to a switch through Ethernet.,"show ip interface brief: Gi0/1 up, line protocol down",Layer 2/link protocol problem on the connected segment,Layer 2,Interface / Link,High,show interfaces Gi0/1,"Inspect cable, switch port, speed/duplex and connected interface configuration"
+NET-022,PC cannot ping its gateway,PC and gateway should be in the same VLAN/subnet.,"PC IP: 192.168.70.20/24
+Gateway: 192.168.70.1
+show vlan brief: PC port in VLAN 80
+Gateway SVI: VLAN 70",PC access port is assigned to the wrong VLAN,Layer 2,VLAN / Gateway,High,show vlan brief,Assign the PC port to VLAN 70
+NET-023,Native VLAN mismatch warning appears on trunk,Two switches are connected by a trunk.,"show interfaces trunk: SW1 native VLAN 99
+SW2 native VLAN 1
+CDP: native VLAN mismatch",Native VLANs are mismatched,Layer 2,Native VLAN,Medium,show interfaces trunk,Configure the same native VLAN on both trunk ends
+NET-024,Network works intermittently after manual addressing,Several PCs were configured manually.,"ARP table shows 192.168.80.25 mapped to two different MAC addresses
+PC1 IP: 192.168.80.25
+PC2 IP: 192.168.80.25",Duplicate IP address exists,Layer 3,IP Addressing,High,show arp,Assign a unique IP address to the conflicting host
+NET-025,Router cannot reach directly connected network,Interface has an IP address but is disabled.,"show ip interface brief: Gi0/2 administratively down
+Gi0/2 IP: 10.10.10.1",Connected interface is administratively down,Layer 3,Interface Status,High,show ip interface brief,interface Gi0/2; no shutdown
+NET-026,Wireless client connects to AP but cannot access internal resources,AP maps wireless clients to Guest VLAN 50.,"show vlan brief: VLAN 50 active
+show access-lists: deny ip 192.168.50.0 0.0.0.255 192.168.10.0 0.0.0.255",Guest isolation policy is intentionally blocking internal access,Layer 3/4,Wireless Security,Medium,show access-lists,"If internal access is authorized, modify the guest ACL policy"
+NET-027,DNS works by IP but not by hostname,Client can reach the DNS server.,"ping 192.168.90.10: successful
+nslookup server.local: server can't find server.local
+show running-config: DNS record for server.local absent",Required DNS record is missing,Layer 7,DNS Record,Medium,show running-config | include ip host,Add/correct the required DNS host record or DNS server entry
+NET-028,Router learns some routes but not the expected subnet,Dynamic routing is configured on both routers.,"show ip route: 10.30.0.0/16 missing
+show ip ospf neighbor: FULL
+show ip ospf database: LSA for 10.30.0.0 absent",Expected network is not being advertised into OSPF,Layer 3,OSPF Advertisement,High,show running-config | section router ospf,Advertise the missing network in the appropriate OSPF process/area
+NET-029,ACL blocks all traffic even though permit rules exist,Extended ACL contains multiple entries.,"show access-lists 120:
+deny ip any any
+permit tcp 192.168.10.0 0.0.0.255 any eq 80",Broad deny rule appears before the intended permit rule,Layer 3/4,ACL Ordering,High,show access-lists 120,Reorder or correct ACL entries so intended traffic is permitted before the broad deny
+NET-030,Network performance is poor during high traffic periods,Multiple hosts share a constrained uplink.,"Interface statistics: input rate 95%
+output rate 92%
+input errors increasing
+packet loss: 6%",Network congestion/high utilization is causing packet loss and latency,Layer 1/2,Network Performance,High,show interfaces,"Investigate the congested link, reduce traffic load, or increase link capacity"
